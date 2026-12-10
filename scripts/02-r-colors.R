@@ -11,10 +11,8 @@ source("./scripts/01-setup.R")
 # authenticate Google Sheets access
 gsheets_auth()  # change in your own email address
 # set the working directory where your GIS data are located
-setwd("G:\\Shared drives\\_Org OlffLab\\Teaching\\APCE\\_general\\APCE2026GIS")
+setwd("/Users/malo/Desktop/APCE 2026/APCE2026GIS/_MyData") #on mac copy via opt+cmd+c and cmd+v
 
-# restore the libraries of the project 
-renv::restore()
 
 # explore color palettes
 # also see https://www.datanovia.com/en/blog/top-r-color-palettes-to-know-for-great-data-visualization/
