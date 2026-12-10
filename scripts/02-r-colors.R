@@ -11,7 +11,7 @@ source("./scripts/01-setup.R")
 # authenticate Google Sheets access
 gsheets_auth()  # change in your own email address
 # set the working directory where your GIS data are located
-setwd("/Users/malo/Desktop/APCE 2026/APCE2026GIS/_MyData") #on mac copy via opt+cmd+c and cmd+v
+setwd("/Users/malo/Desktop/APCE 2026/APCE2026GIS") #on mac copy via opt+cmd+c and cmd+v
 
 
 # explore color palettes
