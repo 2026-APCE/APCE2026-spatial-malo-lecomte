@@ -42,6 +42,7 @@ barplot(rep(1,10), col = viridis::turbo(10))
 barplot(rep(1,10), col = viridis::mako(10))
 library(wesanderson) # from eg the movie "The Life Aquatic with Steve Zissou"
 # browseURL("https://www.youtube.com/watch?v=UpU0DZXTGA0") # movie trailer
-barplot(rep(1,10), col = rev(wesanderson::wes_palette("Zissou1", 10, type = "continuous")))
+barplot(rep(1,10), col = rev(wesanderson::wes_palette("GrandBudapest2", 10, type = "continuous")))
 pal_zissou1<-rev(wesanderson::wes_palette("Zissou1", 10, type = "continuous"))
 pal_zissou2<-wesanderson::wes_palette("Zissou1", 10, type = "continuous")
+pal_GBH<-wesanderson::wes_palette("GrandBudapest2", 10, type = "continuous")
