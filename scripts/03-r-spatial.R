@@ -25,6 +25,11 @@ library(tidyverse)   # ggplot, dplyr etc
 library(scales)      # for oob (out of bounds) scale
 library(ggnewscale) # for using multiple color fill scales in ggplot
 library(patchwork)  # for combining multiple ggplots in one panel plot
+library(psych)     # for visualising correlation of multiple factors
+library(wesanderson) # pretty colors
+library(paletteer)   #pretty colors 
+library(vegan)       #for pca 
+
 
 # load the vector data for the Serengeti ecosystem
 sf::st_layers("./2022_protected_areas/protected_areas.gpkg") # show which layers are in the geopackage
@@ -250,7 +255,7 @@ dist2river_map_aoi2<-ggplot() +
                              fill="lightblue",linewidth=0.5) +
   tidyterra::geom_spatvector(data=rivers,
                              col="blue",linewidth=0.5) +
-  labs(title="dist2river") +
+  labs(title="Dist2river") +
   coord_sf(xlimits2,ylimits2,expand=F,
            datum = sf::st_crs(32736)) +
   theme(axis.text = element_blank(),
@@ -530,34 +535,122 @@ ggsave(
 
 #########################
 # extract your the values of the different raster layers to the points
-
+elevation_points <- terra::extract(elevation_aoi2, rpoints_utm)
+rainfall_points <- terra::extract(annual_rainfall_aoi2, rpoints_utm)
+hills_points <- terra::extract(hills_aoi2, rpoints_utm)
+valleys_points <- terra::extract(valleys_aoi2, rpoints_utm)
+dist2river_points <- terra::extract(dist2river_aoi2, rpoints_utm)
+cec_points <- terra::extract(cec_aoi2, rpoints_utm)
+evi_points <- terra::extract(evi_aoi2, rpoints_utm)
+firefreq_points <- terra::extract(burnfreq_aoi2, rpoints_utm)
+yearburnt_points <- terra::extract(lastburn_aoi2, rpoints_utm)
+woody_points <- terra::extract(woody_aoi2, rpoints_utm)
 
 # merge the different variable into a single table
 # use woody biomass as the last variable
+pointdata <- cbind(
+  elevation_points[,2], 
+  rainfall_points[,2], 
+  hills_points[,2], 
+  valleys_points[,2], 
+  dist2river_points[,2], 
+  cec_points[,2], 
+  evi_points[,2],
+  firefreq_points[,2], 
+  yearburnt_points[,2], 
+  woody_points[,2] 
+) |>  as_tibble(pointdata)
+names(pointdata) <- c("elevation", "rainfall", "hills", "valleys",
+                    "dist2river","cec", "evi", "FireFreq", "YearBurnt",
+                    "woody_tba")
+pointdata <- pointdata[complete.cases(pointdata),]
+write_csv(pointdata,here::here("data", "pointdata.csv"))
 
 # plot how woody cover is predicted by different variables
 # Create a correlation panel plot
-
+psych::pairs.panels(
+  pointdata ,
+  method = "pearson",     # Correlation method (use "spearman" for rank correlation)
+  hist.col = "lightblue",  # Color for histograms
+  density = TRUE,          # Add density plots
+  ellipses = F,         # Add correlation ellipses
+  lm = TRUE,                # Add linear regression lines
+  stars=T
+)
+# where pos of var on diag intersect shows their regression and the mirror is their significance 
 # make long format
+pointdata_long<-pivot_longer(data=pointdata,
+                             cols = elevation:YearBurnt, # all except woody
+                             names_to ="pred_var",
+                             values_to = "pred_val")
+pointdata_long
 
 # panel plot
+panelPlot <-ggplot(data=pointdata_long, mapping=aes(x=pred_val,y=woody_tba,group=pred_var)) +
+  geom_point() +
+  geom_smooth() +
+  ylim(0,40) +
+  facet_wrap(~pred_var,scales="free") 
+panelPlot
+
+ggsave(
+  here::here("figures", "panelPlot.png"),
+  plot = panelPlot,
+  width = 25, height = 18, units = "cm", dpi = 300
+)
 
 # do a pca
 # Load the vegan package
 library(vegan)
 # Perform PCA using the rda() function
+pca_result <- vegan::rda(pointdata,
+                         scale = TRUE)
 
 # Display a summary of the PCA
 summary(pca_result)
 
 # Plot the PCA
+plot(pca_result, scaling = 2, type="n", xlab="",ylab="")  # Use scaling = 1 for distance preservation, scaling = 2 for correlations
 
 # Add points for samples
+points(pca_result, display = "sites", pch=pointdata$CorProtAr+1, col = pointdata$hills+1, bg = "blue", cex = 1)
 
 # Add arrows for variables
+arrows(0, 0, scores(pca_result, display = "species")[, 1], scores(pca_result, display = "species")[, 2], 
+       length = 0.1, col = "red")
 
 # Label the variables with arrows
+text(scores(pca_result, display = "species")[, 1], scores(pca_result, display = "species")[, 2], 
+     labels = colnames(pointdata), col = "red", cex = 0.8, pos = 4)
 
 # Add axis labels and a title
+title(main = "PCA Biplot")
+xlabel <- paste("PC1 (", round(pca_result$CA$eig[1] / sum(pca_result$CA$eig) * 100, 1), "%)", sep = "")
+ylabel <- paste("PC2 (", round(pca_result$CA$eig[2] / sum(pca_result$CA$eig) * 100, 1), "%)", sep = "")
+title(xlab=xlabel)
+title(ylab=ylabel)
 
 # add contours for woody cover
+vegan::ordisurf(pca_result, pointdata$woody_tba, add = TRUE, col = "green4") 
+
+# Extract variable scores for the first two PCA axes
+loadings <- vegan::scores(
+  pca_result,
+  display = "species",
+  choices = 1:2,
+  scaling = 2
+)
+
+# Convert to data frame
+loadings <- as.data.frame(loadings)
+
+# Add variable names
+loadings$variable <- rownames(loadings)
+
+# Inspect all loadings
+print(loadings)
+
+# Sort by absolute contribution to PC1
+loadings |>
+  dplyr::select(variable, PC1, PC2) %>%
+  dplyr::arrange(desc(abs(PC1)))
