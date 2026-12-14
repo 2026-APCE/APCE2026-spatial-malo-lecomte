@@ -93,12 +93,25 @@ evi ~ elevation + rainfall
 rainfall ~ hills + elevation '
 # p = 0, CFI= 0.94, LTI=0.823, RMSEA=0.16, SRMR=0.05
 
-woody_n_model <- '
+woody_n_model4 <- '
 woody_tba ~ hills + evi + rainfall
 evi ~ elevation + rainfall
 rainfall ~ hills + elevation '
 # p = 0, CFI= 0.95, LTI=0.77, RMSEA=0.19, SRMR=0.05
 # worse so rainfall not in woody 
+
+woody_n_model5 <- '
+woody_tba ~ rainfall + cec + FireFreq
+FireFreq ~ elevation + rainfall
+rainfall ~ hills + elevation '
+# p = 0, CFI= 0.48, LTI=-0.24, RMSEA=0.325, SRMR=0.127
+
+woody_n_model <- '
+woody_tba ~ rainfall + cec + FireFreq
+FireFreq ~ elevation + rainfall
+rainfall ~ hills + elevation '
+# p = , CFI=  LTI=, RMSEA=, SRMR=
+
 
 woody_n_model
 # fit the model to the data
