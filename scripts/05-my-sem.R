@@ -4,9 +4,9 @@
 #--------------------------01 Set up the environment ----
 rm(list = ls()) # clear environment
 # run the setup script for user-defined functions and Google Sheets authentication
-source("C:/_github/APCE-2026/APCE2026-spatial-han-olff/scripts/01-setup.R")
+source(here::here("scripts", "01-setup.R"))
 # authenticate Google Sheets access
-gsheets_auth(email='h.olff@rug.nl')  # change in your own email address
+gsheets_auth()  # change in your own email address
 # restore the libraries of the project 
 renv::restore()
 
@@ -19,7 +19,7 @@ library(vegan)
 
 #------------------READ THE DATA ----------------------
 # these are the data as generated in script 02-r-spatial.R
-pointdata<-readr::read_csv("G:/Shared drives/_Org OlffLab/Teaching/APCE/_general/APCE2026GIS/_MyData/pointdata.csv")
+pointdata<-readr::read_csv(here::here("data","pointdata.csv"))
 pointdata<-pointdata[complete.cases(pointdata),] # remove cases with missing values
 pointdata
 
@@ -30,19 +30,10 @@ psych::pairs.panels(pointdata ,
 # make long format
 names(pointdata)
 pointdata_long<-pivot_longer(data=pointdata,
-                             cols = elevation:FireFreq, # all except woody
+                             cols = elevation:YearBurnt, # all except woody
                              names_to ="pred_var",
                              values_to = "pred_val")
 pointdata_long
-
-# panel plot
-ggplot(data=pointdata_long, mapping=aes(x=pred_val,y=woody_tba,group=pred_var)) +
-  geom_point() +
-  geom_smooth() +
-  ylim(0,40) +
-  facet_wrap(~pred_var,scales="free") 
-
-ggsave("./figures/woody_tba_vs_predictors.png", width = 297, height = 210, units = "mm",dpi=300)
 
 
 #-------------------DO A PCA---------------------------
@@ -81,3 +72,39 @@ pointdata_std
 names(pointdata_std)
 
 # define the structural equation model
+# regressions
+woody_n_model1 <- '
+woody_tba ~ rainfall + cec + evi
+evi ~ cec + dist2river + hills + rainfall + elevation
+cec ~ dist2river + hills + rainfall + elevation
+rainfall ~ hills + elevation '
+#bad model with high badness fit 
+
+woody_n_model2 <- '
+woody_tba ~ rainfall + cec + evi
+evi ~ cec + dist2river + rainfall + elevation
+cec ~ dist2river + rainfall + elevation
+rainfall ~ hills + elevation '
+#still high badness fit 
+
+woody_n_model3 <- '
+woody_tba ~ hills + evi
+evi ~ elevation + rainfall
+rainfall ~ hills + elevation '
+# p = 0, CFI= 0.94, LTI=0.823, RMSEA=0.16, SRMR=0.05
+
+woody_n_model <- '
+woody_tba ~ hills + evi + rainfall
+evi ~ elevation + rainfall
+rainfall ~ hills + elevation '
+# p = 0, CFI= 0.95, LTI=0.77, RMSEA=0.19, SRMR=0.05
+# worse so rainfall not in woody 
+
+woody_n_model
+# fit the model to the data
+woody_n.fit<- lavaan::sem(woody_n_model, data = pointdata_std)
+# show the model results
+# goodness of fit (should be >0.9): CFI and TLI
+# badness of fit: ( should be <0.1): RMSEA, SRMR
+# if p<0.05 then too sig different from the saturated model so not good
+summary(woody_n.fit, fit.measures = TRUE, standardized = TRUE, rsquare = TRUE)
