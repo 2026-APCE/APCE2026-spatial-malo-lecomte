@@ -12,9 +12,9 @@
 #--------------------------01 Set up the environment ----
 rm(list = ls()) # clear environment
 # run the setup script for user-defined functions and Google Sheets authentication
-source("D:/GitHub/2026-APCE/APCE2026-r-spatial-full/scripts/01-setup.R")
+source(here::here("scripts", "01-setup.R"))
 # authenticate Google Sheets access
-gsheets_auth(email='h.olff@rug.nl')  # change in your own email address
+gsheets_auth()  # change in your own email address
 
 # load the required packages
 library(tidyverse)
@@ -58,23 +58,31 @@ Anderson2007std
 psych::pairs.panels(Anderson2007std |> select(RES_LHU, FIRE_FRQ,PRECIP,NMS,
                                             THETRI,BIOMASS,SOIL_RN,LF_N, LF_Na),
                     stars = T, ellipses = F)
+#levaan has assumption of linearity, can keep bio optimum by introducing term^2 in model 
 
 #--------------------------03 Structural Equation Modelling ----
 
 # analyse the model (response ~ predictors) with first with a multiple regression approach 
 # so not assuming any causal relations between predictors
 # multiple regression approach 
-
+multreg_std <- lm(LF_N ~ RES_LHU + FIRE_FRQ + NMS + BIOMASS, data= Anderson2007std)
 
 # define the structural equation model to be fitted
-
+leaf_n_model <- '
+# regressions
+LF_N ~ RES_LHU + NMS + BIOMASS
+NMS ~ RES_LHU + FIRE_FRQ
+BIOMASS ~ RES_LHU + FIRE_FRQ'
+leaf_n_model
 # fit the model to the data
-
+leaf_n.fit<- lavaan::sem(leaf_n_model, data = Anderson2007std)
 # show the model results
 # goodness of fit (should be >0.9): CFI and TLI
 # badness of fit: ( should be <0.1): RMSEA, SRMR
-
-
+summary(leaf_n.fit, fit.measures = TRUE, standardized = TRUE, rsquare = TRUE)
+# is the model significantly different from the saturated model 
+# if p>0.05 then not sig different from saturated model
+#regression estimate shows how much one influences. Prefer to remove links with 0, less connections = better (simplify model)
 
 # plot the sem model leaf_n.fit:
 
@@ -111,3 +119,4 @@ semPlot::semPaths(leaf_n.fit,
                   negCol = "red",     # negative coefficients
                   fade = FALSE,
                   mar = c(8, 8, 8, 8))
+#res_lhu and Fire_frq co-depandance shows up as default for the model is to include effect between exogenous factors.
