@@ -141,7 +141,7 @@ woody_n_model10 <- '
 woody_tba ~ elevation + rainfall + FireFreq
 FireFreq ~ rainfall
 rainfall ~ elevation '
-# p= 0, CFI= 0., LTI= 0., MSEA= 0., SRMR= 0.
+# p= 0, CFI= 0.89, LTI= 0.35, RMSEA= 0.21, SRMR= 0.06
 
 #class test
 woody_n_model_test <- '
@@ -156,7 +156,7 @@ woody_n_model_test <- '
 #make model (graph) in canva is quicker and easier 
 
 #insert model for test here 
-woody_n_model <- woody_n_model10
+woody_n_model <- woody_n_model7
 woody_n_model
 # fit the model to the data
 woody_n.fit<- lavaan::sem(woody_n_model, data = pointdata_std)
@@ -170,10 +170,10 @@ summary(woody_n.fit, fit.measures = TRUE, standardized = TRUE, rsquare = TRUE)
 
 # Your desired coordinates of the variables (x = column, y = vertical position/row)
 coords <- rbind(
-  woody_tba = c(1.0,  3.0),
-  FireFreq  = c(1.5,  2.0),
-  rainfall  = c(1.0,  1.0),
-  hills     = c(0.0,  1.0)
+  woody_tba = c(2.0,  1.5),
+  FireFreq  = c(1.0,  1.5),
+  rainfall  = c(0.0,  0.0),
+  hills     = c(0.0,  3.0)
 )
 
 # Get internal node order (S4: use @, not $)
@@ -200,4 +200,46 @@ semPlot::semPaths(woody_n.fit,
                   negCol = "red",     # negative coefficients
                   fade = FALSE,
                   mar = c(8, 8, 8, 8))
-#res_lhu and Fire_frq co-depandance shows up as default for the model is to include effect between exogenous factors.
+
+
+
+#-------------------Piecewise sem -----------------------------------------
+# do not use the standardized data, as this would negative values for the poisson model
+library(piecewiseSEM)
+library(glmmTMB)
+
+
+# 1. Specify each component model separately
+hist(pointdata$hills)#binomial 
+hist(pointdata$rainfall)#normal(ish)
+hist(pointdata$FireFreq)
+shapiro.test(pointdata$FireFreq) 
+#count data + left-skewed, no neg values so glm fam:poisson link:log 
+hist(pointdata$woody_tba)
+shapiro.test(pointdata$FireFreq) 
+#not normal and has neg values, but asked others and they said were told to only change fireFreq
+
+#woody model
+mod_woody <- lm(
+  woody_tba ~ FireFreq + rainfall + hills,
+  data = pointdata
+)
+summary(mod_woody)
+
+#fire frequency model
+mod_firefreq <- glm(
+  FireFreq ~ rainfall,
+  family = poisson(link = "log"), 
+  data = pointdata
+)
+summary(mod_firefreq)
+
+# 2. Combine them into a piecewise SEM
+model1_pw <- psem(
+  mod_woody,
+  mod_firefreq
+)
+
+# 3. Model summaries
+summary(model1_pw)
+#directed separation p = 0.79 so is sig different from base model
