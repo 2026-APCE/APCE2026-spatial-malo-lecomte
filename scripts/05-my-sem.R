@@ -79,6 +79,7 @@ evi ~ cec + dist2river + hills + rainfall + elevation
 cec ~ dist2river + hills + rainfall + elevation
 rainfall ~ hills + elevation '
 #bad model with high badness fit 
+# χ²=52.46 , p=0 , CFI=0.91 , TLI=0.6 , RMSEA=0.22 , SRMR=0.08
 
 woody_n_model2 <- '
 woody_tba ~ rainfall + cec + evi
@@ -116,7 +117,7 @@ woody_n_model7 <- '
 woody_tba ~ hills + rainfall + FireFreq
 FireFreq ~ rainfall
 rainfall ~ hills  '
-# p= 0.674, CFI= 1.00, LTI= 1.03, RMSEA= 0.00, SRMR= 0.01
+# χ²=0.17 p= 0.674, CFI= 1.00, LTI= 1.03, RMSEA= 0.00, SRMR= 0.01
 # GOOD
 #chose hills because visually on maps can see something is up
 
@@ -141,7 +142,16 @@ woody_n_model10 <- '
 woody_tba ~ elevation + rainfall + FireFreq
 FireFreq ~ rainfall
 rainfall ~ elevation '
-# p= 0, CFI= 0.89, LTI= 0.35, RMSEA= 0.21, SRMR= 0.06
+# χ²=12.05, p= 0, CFI= 0.89, LTI= 0.35, RMSEA= 0.21, SRMR= 0.06
+
+#areas are close by so curious to see cuz he got good scores on this one 
+woody_n_modelHayden <- '
+woody_tba ~ cec + hills + evi + FireFreq
+cec ~ hills + FireFreq + rainfall
+evi ~ cec + rainfall
+rainfall ~ hills 
+FireFreq ~ rainfall'
+# χ²=28.29 , p=0 , CFI=0.94 , TLI=0.79 , RMSEA=0.16 , SRMR=0.48
 
 #class test
 woody_n_model_test <- '
@@ -156,7 +166,7 @@ woody_n_model_test <- '
 #make model (graph) in canva is quicker and easier 
 
 #insert model for test here 
-woody_n_model <- woody_n_model7
+woody_n_model <- woody_n_model10
 woody_n_model
 # fit the model to the data
 woody_n.fit<- lavaan::sem(woody_n_model, data = pointdata_std)
@@ -173,7 +183,7 @@ coords <- rbind(
   woody_tba = c(2.0,  1.5),
   FireFreq  = c(1.0,  1.5),
   rainfall  = c(0.0,  0.0),
-  hills     = c(0.0,  3.0)
+  elevation     = c(0.0,  3.0)
 )
 
 # Get internal node order (S4: use @, not $)
@@ -218,6 +228,7 @@ shapiro.test(pointdata$FireFreq)
 hist(pointdata$woody_tba)
 shapiro.test(pointdata$FireFreq) 
 #not normal and has neg values, but asked others and they said were told to only change fireFreq
+hist(pointdata$cec)
 
 #woody model
 mod_woody <- lm(
@@ -242,4 +253,6 @@ model1_pw <- psem(
 
 # 3. Model summaries
 summary(model1_pw)
+#of mod without cec 
 #directed separation p = 0.79 so is sig different from base model
+#tried cec in model with cec~ rain + hill. cec predictors where sig but cec had low and non sig effect on woody cover.
