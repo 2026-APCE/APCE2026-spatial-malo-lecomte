@@ -106,18 +106,74 @@ FireFreq ~ elevation + rainfall
 rainfall ~ hills + elevation '
 # p = 0, CFI= 0.48, LTI=-0.24, RMSEA=0.325, SRMR=0.127
 
-woody_n_model <- '
+woody_n_model6 <- '
 woody_tba ~ rainfall + cec + FireFreq
-FireFreq ~ elevation + rainfall
-rainfall ~ hills + elevation '
+FireFreq ~ elevation + rainfall + cec
+cec ~ elevation  '
 # p = , CFI=  LTI=, RMSEA=, SRMR=
 
+woody_n_model7 <- '
+woody_tba ~ hills + rainfall + FireFreq
+FireFreq ~ rainfall
+rainfall ~ hills  '
+# p= 0.674, CFI= 1.00, LTI= 1.03, RMSEA= 0.00, SRMR= 0.01
+# GOOD
 
+#class test
+woody_n_model_test <- '
+  # structural model: regressions
+  woody_tba ~ elevation + cec+ dist2river + FireFreq
+  FireFreq  ~ dist2river + elevation + cec
+  cec       ~ dist2river + elevation
+  # covariance between the exogenous variables 
+  dist2river      ~~ 0*elevation
+'
+# =~ = latent variable(var thats made up of different variables), ~~ = covariance, ~ = regression
+#make model (graph) in canva is quicker and easier 
+
+#insert model for test here 
+woody_n_model <- woody_n_model7
 woody_n_model
 # fit the model to the data
 woody_n.fit<- lavaan::sem(woody_n_model, data = pointdata_std)
 # show the model results
 # goodness of fit (should be >0.9): CFI and TLI
 # badness of fit: ( should be <0.1): RMSEA, SRMR
-# if p<0.05 then too sig different from the saturated model so not good
+# if p<0.05 then too sig different from the saturated model so not good (chi square)
+#use the test user model value
+#degrees of freedom shows how many possible links are missing compared to saturated
 summary(woody_n.fit, fit.measures = TRUE, standardized = TRUE, rsquare = TRUE)
+
+# Your desired coordinates of the variables (x = column, y = vertical position/row)
+coords <- rbind(
+  woody_tba = c(1.0,  3.0),
+  FireFreq  = c(1.5,  2.0),
+  rainfall  = c(1.0,  1.0),
+  hills     = c(0.0,  1.0)
+)
+
+# Get internal node order (S4: use @, not $)
+g <- semPlot::semPlotModel(woody_n.fit)
+node_order <- as.character(g@Vars$name)
+
+# Reorder coords to that exact order; sanity-check all nodes exist
+missing <- setdiff(node_order, rownames(coords))
+if (length(missing)) stop("Missing coordinates for: ", paste(missing, collapse = ", "))
+coords_ord <- coords[node_order, , drop = FALSE]
+
+# Plot — do NOT use rotation when supplying explicit coordinates
+
+semPlot::semPaths(woody_n.fit,
+                  what = "std",
+                  layout = coords_ord,
+                  edge.label.cex = 1.2,
+                  edge.label.position = 0.66,
+                  sizeMan = 12,
+                  sizeLat = 10,
+                  nCharNodes = 0,
+                  residuals = FALSE,
+                  posCol = "darkgreen",   # positive coefficients
+                  negCol = "red",     # negative coefficients
+                  fade = FALSE,
+                  mar = c(8, 8, 8, 8))
+#res_lhu and Fire_frq co-depandance shows up as default for the model is to include effect between exogenous factors.
