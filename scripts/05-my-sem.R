@@ -118,6 +118,30 @@ FireFreq ~ rainfall
 rainfall ~ hills  '
 # p= 0.674, CFI= 1.00, LTI= 1.03, RMSEA= 0.00, SRMR= 0.01
 # GOOD
+#chose hills because visually on maps can see something is up
+
+#adding terms to see if can explain better 
+woody_n_model8 <- '
+woody_tba ~ hills + rainfall + FireFreq + cec
+FireFreq ~ rainfall + dist2river
+cec ~ rainfall
+rainfall ~ hills 
+cec ~~ FireFreq '
+# p= 0, CFI= 0.78, LTI= 0.37, RMSEA= 0.21, SRMR= 0.10
+
+#adding terms to see if can explain better 
+woody_n_model9 <- '
+woody_tba ~ hills + rainfall + FireFreq + cec
+FireFreq ~ rainfall + dist2river 
+cec ~ rainfall'
+# p= 0, CFI= 0.70, LTI= 0.28, RMSEA= 0.24, SRMR= 0.01
+
+# checking if elevation replaces hills?
+woody_n_model10 <- '
+woody_tba ~ elevation + rainfall + FireFreq
+FireFreq ~ rainfall
+rainfall ~ elevation '
+# p= 0, CFI= 0., LTI= 0., MSEA= 0., SRMR= 0.
 
 #class test
 woody_n_model_test <- '
@@ -132,7 +156,7 @@ woody_n_model_test <- '
 #make model (graph) in canva is quicker and easier 
 
 #insert model for test here 
-woody_n_model <- woody_n_model7
+woody_n_model <- woody_n_model10
 woody_n_model
 # fit the model to the data
 woody_n.fit<- lavaan::sem(woody_n_model, data = pointdata_std)
