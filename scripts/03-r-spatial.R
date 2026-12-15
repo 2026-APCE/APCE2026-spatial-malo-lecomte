@@ -512,7 +512,7 @@ landforms_map_aoi2
 #as the whole reserve is in protected area we will just mention in text as a map would be one color
 
 # combine the maps with patchwork / expand the figure with more maps for which you download the data
-all_maps_aoi2<- (elevation_map_aoi2 + rpoints_map_aoi2 +woody_map_aoi2 +annual_rainfall_map_aoi2 + dist2river_map_aoi2 + 
+all_maps_aoi2<- ( woody_map_aoi2+ rpoints_map_aoi2 + elevation_map_aoi2 +annual_rainfall_map_aoi2 + dist2river_map_aoi2 + 
   cec_map_aoi2 + evi_map_aoi2 + burnfreq_map_aoi2 + lastburn_map_aoi2 + landforms_map_aoi2)+
   patchwork::plot_layout(ncol = 3) &
   theme(
@@ -568,7 +568,7 @@ write_csv(pointdata,here::here("data", "pointdata.csv"))
 
 # plot how woody cover is predicted by different variables
 # Create a correlation panel plot
-psych::pairs.panels(
+pairs_panel <-psych::pairs.panels(
   pointdata ,
   method = "pearson",     # Correlation method (use "spearman" for rank correlation)
   hist.col = "lightblue",  # Color for histograms
@@ -577,8 +577,29 @@ psych::pairs.panels(
   lm = TRUE,                # Add linear regression lines
   stars=T
 )
+pairs_panel
 # where pos of var on diag intersect shows their regression and the mirror is their significance 
 # make long format
+png(
+  filename = here::here("figures", "pairs_panel_plot.png"),
+  width = 25,
+  height = 18,
+  units = "cm",
+  res = 300
+)
+
+psych::pairs.panels(
+  pointdata,
+  method = "pearson",
+  hist.col = "lightblue",
+  density = TRUE,
+  ellipses = FALSE,
+  lm = TRUE,
+  stars = TRUE
+)
+
+dev.off()
+
 pointdata_long<-pivot_longer(data=pointdata,
                              cols = elevation:YearBurnt, # all except woody
                              names_to ="pred_var",
