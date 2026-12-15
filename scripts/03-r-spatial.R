@@ -489,7 +489,7 @@ levels(landforms_aoi2) <- data.frame(
 landforms_map_aoi2<-ggplot() +
   tidyterra::geom_spatraster(data=landforms_aoi2) +
   scale_fill_manual(values = c("plains" = "darkgreen", "valleys" = "orange", "hills"="brown"),
-                    name = "valleys") +
+                    name = "") +
   tidyterra::geom_spatvector(data=protected_areas,
                              fill=NA,linewidth=0.5) +
   tidyterra::geom_spatvector(data=studyarea2,
