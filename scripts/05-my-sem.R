@@ -166,7 +166,7 @@ woody_n_model_test <- '
 #make model (graph) in canva is quicker and easier 
 
 #insert model for test here 
-woody_n_model <- woody_n_model10
+woody_n_model <- woody_n_model7
 woody_n_model
 # fit the model to the data
 woody_n.fit<- lavaan::sem(woody_n_model, data = pointdata_std)
@@ -245,9 +245,17 @@ mod_firefreq <- glm(
 )
 summary(mod_firefreq)
 
+#rainfall model
+mod_rainfall <- lm(
+  rainfall ~ hills,
+  data = pointdata
+)
+summary(mod_rainfall)
+
 # 2. Combine them into a piecewise SEM
 model1_pw <- psem(
   mod_woody,
+  mod_rainfall,
   mod_firefreq
 )
 

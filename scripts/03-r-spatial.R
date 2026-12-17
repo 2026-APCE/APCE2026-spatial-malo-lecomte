@@ -650,7 +650,8 @@ panelPlot <-ggplot(data=pointdata_long, mapping=aes(x=pred_val,y=woody_tba,group
   geom_smooth(method = "lm",
     formula = y ~ x) +
   ylim(0,15) +
-  facet_wrap(~pred_var,scales="free") 
+  facet_wrap(~pred_var,scales="free")+
+labs (x="Predictor value",y="Woody cover (TBA/ha)")
 panelPlot
 
 ggsave(
