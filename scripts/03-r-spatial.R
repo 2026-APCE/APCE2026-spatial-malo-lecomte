@@ -98,6 +98,44 @@ woody_map<-ggplot() +
   ggspatial::annotation_scale(location="bl",width_hint=0.2)
 woody_map  
 
+#rain trends 
+rain_trend <- read_csv("/Users/malo/Desktop/APCE 2026/APCE2026GIS/_MyData/aoi2/rainfall/rainfalltrend_2001_2026_aoi2.csv")
+
+rain_trend<- rain_trend |> 
+  rename(rain_mm= undefined) |>
+  filter( year< 2026)
+
+rainfall_plot <- ggplot(rain_trend, aes(x = year, y = rain_mm)) +
+  geom_point(size = 1.5, color = "blue") +
+  geom_line(linewidth = 0.8, color = "light blue") +
+  geom_smooth(
+    method = "lm",
+    formula = y ~ x,
+    se = TRUE,
+    color = "red"
+  ) +
+  labs(
+    title = "Annual rainfall over time",
+    x = "Year",
+    y = "Rainfall (mm)"
+  ) +
+  theme_classic() +
+  theme(
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor.x = element_blank(),
+    panel.grid.major.y = element_line(color = "grey80"),
+    panel.grid.minor.y = element_line(color = "grey90")
+  ) +
+  geom_vline(xintercept=2016, linetype="dotted")
+
+rainfall_plot
+
+ggsave(
+  here::here("figures", "rainfall_trend.png"),
+  plot = rainfall_plot,
+  width = 25, height = 18, units = "cm", dpi = 300
+)
+
 #-----------------02 map making----------
 # make elevation map  
 elevation_map<-ggplot() +
@@ -609,8 +647,9 @@ pointdata_long
 # panel plot
 panelPlot <-ggplot(data=pointdata_long, mapping=aes(x=pred_val,y=woody_tba,group=pred_var)) +
   geom_point() +
-  geom_smooth() +
-  ylim(0,40) +
+  geom_smooth(method = "lm",
+    formula = y ~ x) +
+  ylim(0,15) +
   facet_wrap(~pred_var,scales="free") 
 panelPlot
 
